@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tintly · Colour by number</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#29263e;background:#fbfaf7;font:15px system-ui,sans-serif}
+header,nav,.row,button,.tools,.brand,footer{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+header,main{max-width:1270px;margin:auto;padding:0 4vw}
+header{height:94px}
+.brand{font-size:30px;font-weight:850;letter-spacing:-1.6px;gap:8px}
+nav{gap:12px}
+button{color:inherit;background:white;justify-content:center;gap:9px;font:inherit;font-weight:650;font-size:14px;border:1px solid #e3dfe8;padding:0 18px;height:45px;border-radius:15px;cursor:pointer;transition:transform .15s,background .15s}
+button:hover:enabled{transform:translateY(-2px);filter:brightness(.97)}
+button:disabled{opacity:.36;cursor:default}
+.primary{background:#7152d8;color:white;border:0;box-shadow:0 3px 0 #5336b5}
+i{display:flex}svg{width:20px;height:20px}
+.brand svg{height:40px;width:40px}
+main{display:grid;grid-template-columns:1fr 306px;gap:24px}
+section,aside{border-radius:26px;border:1px solid #e7e3eb}
+section{position:relative;background:radial-gradient(#dcd6ed 1px,transparent 1.3px) 0 0/18px 18px,#f1eef9;min-width:0;overflow:hidden}
+#view{position:absolute;inset:24px 24px 82px;display:grid;place-items:center;touch-action:none}
+canvas{position:absolute;box-shadow:0 4px 16px #392a5a20;border-radius:12px;cursor:crosshair}
+.tools{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);background:white;box-shadow:0 3px 12px #35245b14;padding:5px;border-radius:17px}
+.tools button{width:39px;height:38px;border:0;padding:0;border-radius:11px}
+.tools button:hover{background:#f2effa}
+b{width:1px;height:21px;background:#e8e5ed;margin:0 5px}
+aside{background:white;padding:25px;box-shadow:0 3px 5px #33225505}
+h2{font-size:21px;letter-spacing:-.7px;margin:0}
+#pct{font-weight:750;color:#7051d7}
+.track{background:#eeebf6;border-radius:9px;margin:14px 0 9px;overflow:hidden}
+#bar{height:9px;background:#8769e9;transition:width .25s}
+small,footer,p{color:#736f83;font-size:13px}
+hr{border:0;border-top:1px solid #efecf2;margin:23px 0}
+p{margin:6px 0 20px;line-height:1.55}
+#palette{display:grid;grid-template-columns:repeat(4,1fr);gap:17px 13px;margin:24px 0 26px}
+#palette button{border-radius:50%;width:100%;height:auto;aspect-ratio:1;padding:0;font-size:16px;font-weight:750;border:1px solid #0000000c;box-shadow:inset 0 -3px #0000000b}
+#palette [aria-pressed=true]{outline:3px solid #7152d8;outline-offset:3px}
+#hint{width:100%;background:#f2eefd;color:#6042be;border:0}
+footer{justify-content:center;gap:6px;grid-column:1/-1;margin-bottom:16px}
+footer svg{width:15px}
+#msg{position:absolute;top:15px;left:50%;transform:translateX(-50%);border-radius:16px;background:#29263e;color:white;font-size:14px;text-align:center;padding:10px 16px;pointer-events:none;width:max-content;max-width:95%}
+#msg:empty{display:none}
+@media(min-width:851px){section{min-height:clamp(565px,76vh,840px)}aside{display:flex;flex-direction:column;justify-content:center}#palette{row-gap:23px}}
+@media(max-width:850px){
+header,main{padding:0 14px}header{height:72px}.brand{font-size:24px;gap:4px}.brand svg{width:32px}
+nav{gap:7px}nav button{padding:0 12px;height:39px}#download span{display:none}
+main{grid-template-columns:1fr;gap:12px}section{height:clamp(310px,54svh,650px)}#view{inset:12px 12px 66px}.tools{bottom:9px;padding:3px}
+aside{padding:16px 18px;position:relative}h2{font-size:17px}.track{margin:8px 0 4px}hr{margin:12px 0}#palette{grid-template-columns:repeat(6,1fr);gap:12px;margin:15px 0 2px}#palette button{max-width:50px;justify-self:center}#hint{position:absolute;right:16px;top:98px;width:auto;height:34px;padding:0 9px;font-size:12px}p{font-size:12px;margin:4px 0;width:68%}footer{font-size:12px}}
+#view{overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{box-shadow:none;border-radius:0;touch-action:none}
+aside{min-width:0}
+#palette{overflow:auto;max-height:clamp(240px,38vh,450px);padding:7px;gap:14px 10px;overscroll-behavior:contain}
+#palette button{min-width:0;min-height:44px}
+#palette button:disabled{opacity:.57}
+dialog{background:#fffefa;color:inherit;width:min(92vw,400px);padding:23px;border:0;border-radius:25px;box-shadow:0 12px 50px #16102632}
+dialog::backdrop{background:#221c3c78;backdrop-filter:blur(4px)}
+dialog img{width:100%;height:min(27dvh,210px);object-fit:contain;background:#f2effa;border-radius:14px;margin:16px 0}
+dialog input{width:100%;accent-color:#7152d8;height:35px;margin:0}
+dialog button{flex:1}
+dialog nav{margin-top:16px}
+output{font-size:24px;color:#6747cb;font-weight:800}
+#detail{font-size:13px;font-weight:600;color:#66549e}
+@media(max-width:850px){
+body{overscroll-behavior:none}
+header{height:62px;padding:0 12px}
+main{padding:0 8px;gap:6px;grid-template-rows:minmax(220px,1fr) auto 22px;height:calc(100vh - 62px);height:calc(100dvh - 62px - env(safe-area-inset-bottom))}
+section{height:auto;border-radius:18px}
+#view{inset:5px 5px 60px;border-radius:13px}
+.tools{bottom:6px}.tools button{width:45px;height:44px}
+aside{padding:10px 12px 5px;border-radius:18px}
+aside h2,aside p,hr{display:none}
+aside>.row{position:absolute;left:12px;top:10px}
+#count{display:block;margin-left:53px;font-size:12px;line-height:20px;margin-right:82px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{margin:27px 88px 0 0;position:absolute;top:8px;left:12px;right:10px}
+#bar{height:6px}
+#detail{margin:14px 0 0;font-size:12px}
+#hint{top:5px;right:8px;height:42px;width:86px;font-size:12px;gap:3px;padding:0}
+#palette{display:flex;gap:12px;margin:3px -6px 0;padding:7px 7px 9px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;scroll-snap-type:x proximity}
+#palette button{flex:0 0 49px;height:49px;scroll-snap-align:center}
+footer{font-size:11px;margin:0 0 4px}
+}
+@media(max-height:500px) and (orientation:landscape){
+header{height:52px}
+main{height:calc(100dvh - 53px);grid-template-columns:1fr 240px;grid-template-rows:1fr}
+footer{display:none}aside{min-height:0;overflow:hidden}
+#palette{display:grid;grid-template-columns:repeat(4,1fr);height:calc(100% - 65px);max-height:none;overflow:auto;touch-action:pan-y;gap:8px}
+#palette button{height:auto}
+}
+dialog{width:min(96vw,460px);max-height:94dvh;padding:18px;overflow:auto}
+#brush{position:static;display:block;width:auto;height:auto;max-width:100%;max-height:32dvh;margin:12px auto;touch-action:none;cursor:crosshair;border-radius:10px}
+#tools{display:flex;gap:4px;margin:9px 0 14px}
+#tools button{padding:0 6px;font-size:12px;gap:4px;height:40px;border-radius:12px}
+#tools button[aria-pressed=true]{border-color:#795cdb;background:#f0ebff}
+#more:before,#less:before{content:"";height:10px;width:10px;border-radius:50%;background:#ff842e}
+#less:before{background:#2547eb}
+dialog p{margin:8px 0;width:100%}
+dialog select{font:inherit;font-weight:600;background:white;color:inherit;border:1px solid #dedbe7;border-radius:12px;padding:9px}
+dialog nav button{padding:0 6px}
+@media(max-height:650px){#brush{max-height:38dvh}dialog{padding:12px}}
+</style>
+<header><div class="brand"><svg viewBox="-24 -24 48 48" id="logo"></svg>Tintly</div>
+<nav><button id="download" aria-label="Download PNG"><i data-i="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"></i><span>Download</span></button>
+<button id="new" class="primary"><i data-i="M3 16l6-6 7 7m-3-3 3-3 5 5M14 4H5Q3 4 3 6V19Q3 21 5 21H19Q21 21 21 19V10M19 2v6m-3-3h6"></i>Choose photo</button></nav>
+<input hidden id="file" type="file" accept="image/*"></header>
+<main><section><div id="view"><canvas aria-label="Colour by number picture"></canvas></div>
+<div class="tools">
+<button id="undo" title="Undo"><i data-i="M9 5 3 11l6 6M3 11h11q7 0 7 8"></i></button>
+<button id="reset" title="Clear colouring"><i data-i="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"></i></button><b></b>
+<button id="minus" title="Zoom out"><i data-i="M5 12h14"></i></button>
+<button id="fit" title="Fit picture"><i data-i="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"></i></button>
+<button id="plus" title="Zoom in"><i data-i="M5 12h14M12 5v14"></i></button></div><div role="status" id="msg"></div></section>
+<aside><div class="row"><h2>Progress</h2><strong id="pct"></strong></div><div class="track"><div id="bar"></div></div><small id="count"></small><hr>
+<h2>Palette</h2><p>Pick a colour and tap the matching numbers.</p><div id="detail"></div><div id="palette"></div>
+<button id="hint"><i data-i="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"></i>Get a hint</button></aside>
+<footer><i data-i="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"></i><span id="save">Your picture and progress stay on this device.</span></footer></main>
+<dialog id="setup" aria-labelledby="heading">
+<h2 id="heading">Make a colouring page</h2>
+<img hidden id="preview" alt="">
+<canvas id="brush" aria-label="Photo preview. Paint areas to adjust detail."></canvas>
+<p>Detail adjusts automatically. Brush the photo to keep more detail or simplify an area.</p>
+<div id="tools"><button id="more">More</button><button id="less">Less</button><button id="erase">Erase</button><button id="clear">Clear</button></div>
+<div class="row"><label for="level">Overall detail</label><select id="level"><option value="0">Relaxed</option><option value="1" selected>Balanced</option><option value="2">Intricate</option></select></div>
+<div class="row"><label for="amount">Number of colours</label><output id="quantity" for="amount">32</output></div>
+<input type="range" min="10" max="100" value="32" id="amount">
+<div class="row"><small>10</small><small>100</small></div>
+<p id="note">More colours give you smaller areas to discover. Simple photos may use fewer colours.</p>
+<nav><button id="cancel">Cancel</button><button class="primary" id="make">Create page</button></nav>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('#view canvas'),ctx=canvas.getContext('2d'),view=$('view');
+for(let i of document.querySelectorAll('i'))i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+i.dataset.i+'"/></svg>';
+$('logo').innerHTML=['#fa7762','#ffb538','#64bc92','#609ddd','#9265df','#ef75a6'].map((c,i)=>'<ellipse rx="8" ry="12" cy="-11" fill="'+c+'" transform="rotate('+60*i+')"/>').join('')+'<circle r="6" fill="white"/>';
+const key='tintly:'+location.pathname.replace(/index\.html$/,''),ink='#332e42';
+let parts=[],photo,colors,done=[],selected=1,W,H,zoom=1,dx=0,dy=0,blink=-1,timer,flash;
+function say(s){clearTimeout(timer);$('msg').textContent=s;timer=setTimeout(()=>$('msg').textContent='',2400)}
+function sample(){
+ W=800;H=600;colors=['#ffdcac','#ffb293','#ff8065','#ffca43','#bcb0ed','#8580cd','#8bd7df','#4cabc5','#aace75','#54ac8a','#246f68','#b36a50'];
+ function shape(n,x,y,d,paint=false){if(paint)done.push(parts.length);parts.push({n,x,y,path:new Path2D(d+'Z')})}
+ function disc(n,x,y,r,p=false){shape(n,x,y,'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0',p)}
+ shape(1,370,38,'M0 0H800V600H0',true);
+ disc(4,457,142,85,true);
+ shape(2,136,80,'M0 96Q27 64 68 70C78 20 154 12 170 65Q208 43 235 85Q275 78 300 108H0',true);
+ shape(2,662,91,'M570 114Q590 83 630 89C640 46 706 40 726 81Q770 59 800 87V114');
+ shape(5,395,210,'M0 230L113 134L216 214L307 160L343 190L409 146L525 232L650 126L800 200V360H0',true);
+ shape(6,238,234,'M0 270L87 194L126 220L232 94Q242 82 252 96L443 291V360H0');
+ shape(5,175,229,'M126 220L232 94Q237 88 242 89L207 181L219 190L123 293L62 286');
+ shape(1,241,130,'M175 162L232 94Q242 82 252 96L322 168L275 151L256 176L227 146L210 167L199 153');
+ shape(6,578,229,'M356 294L571 137L674 231L723 195L800 278V350H356',true);
+ shape(5,519,225,'M356 294L571 137L540 203L557 209L492 280');
+ shape(1,572,172,'M490 196L571 137L640 200L596 187L578 206L556 182L534 199L524 186');
+ shape(10,360,281,'M0 239Q88 211 203 249T412 266Q568 234 659 274L800 233V372H0',true);
+ shape(9,655,279,'M390 340Q537 256 631 264T800 209V359H390');
+ shape(7,427,370,'M0 326H800V600H0',true);
+ shape(8,324,432,'M0 391Q153 355 327 396T800 365V600H0');
+ shape(7,457,473,'M0 480Q153 421 326 456T800 424V600H0');
+ shape(4,465,349,'M431 327H500L484 340L527 348L465 357L403 350L449 341');
+ shape(4,464,381,'M404 382Q460 370 517 382Q460 394 404 382',true);
+ function tree(x,y,s,p=false){
+ let d=(a)=>a.map(([u,v])=>[x+s*u,y+s*v].join(' ')).join('L');
+ shape(12,x,y-10*s,'M'+d([[-9,0],[-9,-68],[9,-68],[9,0]]),p);
+ shape(11,x,y-65*s,'M'+d([[0,-201],[-39,-132],[-24,-136],[-53,-85],[-33,-90],[-68,-24],[0,-36],[68,-24],[33,-90],[53,-85],[24,-136],[39,-132]]),p);
+ shape(10,x,y-116*s,'M'+d([[0,-201],[-39,-132],[-24,-136],[-53,-85],[0,-98],[53,-85],[24,-136],[39,-132]]),p);
+ shape(9,x,y-155*s,'M'+d([[0,-201],[-39,-132],[0,-142],[39,-132]]),p)}
+ tree(77,330,1.32,true);tree(160,319,.74);
+ tree(749,323,1.18,true);tree(678,321,.77,true);
+ shape(9,143,344,'M0 297Q127 275 254 310Q350 303 398 339Q180 367 0 369',true);
+ shape(9,681,342,'M525 337Q578 307 690 310Q762 290 800 294V369Q625 364 525 337');
+ shape(12,293,276,'M204 321V249L254 206H330L366 251V321');
+ shape(1,227,278,'M204 321V249L254 206L302 249V321');
+ shape(12,335,222,'M318 225V180H338V230',true);
+ shape(3,317,235,'M184 255L247 194H325L379 255H302L250 210L204 255',true);
+ shape(12,255,299,'M240 321V278Q255 265 270 278V321');
+ disc(4,253,246,13,true);
+ shape(4,334,284,'M319 270H349V298H319',true);
+ shape(10,90,456,'M0 376Q116 392 171 466Q240 452 348 549L409 600H0');
+ shape(9,632,483,'M800 371Q690 392 621 442Q518 449 442 522Q337 531 253 600H800',true);
+ tree(737,509,1.48);tree(632,524,.92,true);
+ shape(9,294,564,'M0 474Q130 435 260 516Q409 539 452 600H0');
+ shape(10,553,566,'M357 600Q469 507 590 518Q682 461 800 484V600',true);
+ for(let [x,y,r,p] of [[63,518,24,true],[172,551,30,false],[242,508,17,true],[486,547,19,false],[694,552,32,true],[781,499,21,false]]){
+ for(let a=0;a<6;a++)disc(3,x+Math.cos(a*Math.PI/3)*r*1.52,y+Math.sin(a*Math.PI/3)*r*1.52,r*.86,p);
+ disc(4,x,y,r,p)}
+}
+// Keep small background details painted, and place labels on the visible part of each shape.
+function prepareScene(){
+ const positions={"5": [229, 175], "6": [187, 178], "11": [409, 296], "12": [546, 299], "13": [547, 376], "15": [358, 499], "16": [463, 341], "17": [458, 381], "18": [76, 284], "22": [740, 100], "25": [159, 199], "26": [747, 88], "27": [773, 233], "30": [677, 298], "33": [677, 197], "35": [657, 334], "36": [314, 308], "38": [335, 204], "43": [39, 424], "44": [544, 488], "45": [734, 466], "49": [627, 494], "62": [220, 559], "63": [202, 584], "64": [143, 586], "67": [185, 508], "69": [270, 507], "70": [256, 532], "71": [227, 532], "72": [213, 507], "73": [227, 483], "74": [255, 483], "77": [503, 573], "78": [469, 574], "79": [454, 546], "80": [470, 519], "81": [501, 519], "84": [726, 585], "85": [664, 586], "90": [755, 456], "91": [791, 527], "94": [763, 468], "95": [790, 467]};
+ for(let [i,xy] of Object.entries(positions)) [parts[i].x,parts[i].y]=xy;
+ for(let i of [17,18,22,26,30,38,49,90])parts[i].fixed=true;
+ done=done.filter(i=>!parts[i].fixed)
+}
+// A sliding box filter gives several scales of the same photo in linear time.
+function soften(src,w,h,r,channels=3){
+ const tmp=new Float32Array(src.length),dst=new Float32Array(src.length);
+ for(let pass=0;pass<2;pass++){
+ const a=pass?tmp:src,b=pass?dst:tmp,len=pass?h:w,lines=pass?w:h,step=pass?w*channels:channels;
+ for(let line=0;line<lines;line++)for(let k=0;k<channels;k++){
+ const start=(pass?line:line*w)*channels+k;
+ let sum=0;
+ for(let j=-r;j<=r;j++)sum+=a[start+Math.min(len-1,Math.max(0,j))*step];
+ for(let j=0;j<len;j++){
+ b[start+j*step]=sum/(2*r+1);
+ sum+=a[start+Math.min(len-1,j+r+1)*step]-a[start+Math.max(0,j-r)*step]
+ }
+ }}
+ return dst
+}
+function adapt(pixels,w,h,mask){
+ const count=w*h,raw=new Float32Array(count*3),noise=new Float32Array(count),signal=new Float32Array(count);
+ for(let i=0;i<count;i++)for(let k=0;k<3;k++)raw[3*i+k]=pixels[4*i+k];
+ const fine=soften(raw,w,h,1),middle=soften(fine,w,h,3),broad=soften(middle,w,h,10);
+ // Strong shapes persist at a broader scale. Repetitive fine texture fades.
+ for(let i=0;i<count;i++)for(let k=3*i;k<3*i+3;k++){
+ noise[i]+=(Math.abs(raw[k]-fine[k])+.5*Math.abs(fine[k]-middle[k]))/3;
+ signal[i]+=Math.abs(middle[k]-broad[k])/3
+ }
+ const texture=soften(noise,w,h,7,1),contrast=soften(signal,w,h,7,1);
+ let brush;
+ if(mask){
+ const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+ const g=tmp.getContext('2d');g.drawImage(mask,0,0,w,h);
+ brush=g.getImageData(0,0,w,h).data
+ }
+ const score=new Float32Array(count);
+ for(let i=0;i<count;i++){
+ let v=contrast[i]/(contrast[i]+texture[i]*1.65+4);
+ if(brush) v+=(brush[i*4]>128?1-v:-v)*brush[i*4+3]/255;
+ score[i]=v
+ }
+ const priority=soften(score,w,h,5,1);
+ for(let i=0;i<count;i++){
+ const v=priority[i],mix=Math.min(1,v*1.65),coarse=Math.max(0,1-v*4)*.68;
+ for(let k=0;k<3;k++){
+ const j=3*i+k;
+ pixels[4*i+k]=fine[j]*mix+middle[j]*(1-mix-coarse)+broad[j]*coarse
+ }}
+ return priority
+}
+// Sampled k-means keeps the cost of large palettes bounded on a phone.
+async function convert(img,target,level=1,marks=null){
+ const c=document.createElement('canvas'),s=[375,480,580][level]/Math.max(img.naturalWidth,img.naturalHeight);
+ const w=c.width=Math.max(1,Math.round(img.naturalWidth*s)),h=c.height=Math.max(1,Math.round(img.naturalHeight*s)),N=w*h;
+ const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+ const a=g.getImageData(0,0,w,h).data,priority=adapt(a,w,h,marks);
+ const clusters=Math.max(target,[24,48,80][level]);
+ const pal=[],labels=new Uint8Array(N),best=new Float64Array(N).fill(Infinity);
+ const stride=Math.max(1,Math.floor(N/9000));
+ let seed=4*(N>>1);
+ for(let j=0;j<clusters;j++){
+ let r=a[seed],v=a[seed+1],b=a[seed+2];pal.push([r,v,b]);
+ let far=0;for(let i=0;i<N;i+=stride){let t=i*4;
+ best[i]=Math.min(best[i],(a[t]-r)**2+(a[t+1]-v)**2+(a[t+2]-b)**2);
+ if(best[i]>best[far])far=i}
+ if(best[far]<4)break;seed=4*far}
+ for(let step=0;step<=8;step++){
+ if(step%3===0)await new Promise(r=>setTimeout(r,0));
+ const sum=pal.map(()=>[0,0,0,0]);
+ for(let i=0;i<N;i+=step===8?1:stride){
+ let t=i*4,r=a[t],v=a[t+1],b=a[t+2],min=Infinity,id=0;
+ for(let j=0;j<pal.length;j++){let p=pal[j],d=(r-p[0])**2+(v-p[1])**2+(b-p[2])**2;if(d<min){min=d;id=j}}
+ labels[i]=id;let z=sum[id];z[0]+=r;z[1]+=v;z[2]+=b;z[3]++}
+ sum.forEach(([r,g,b,n],j)=>{if(n)pal[j]=[r/n,g/n,b/n]})}
+ // Keep substantial islands of each shade. Grow them back into the discarded speckles.
+ const queue=[],groups=regions(labels,w,h),kept=new Set();
+ groups.sort((a,b)=>b.length-a.length);
+ const threshold=Math.max(22,N/[850,2600,6200][level]),clean=new Uint8Array(N).fill(255);
+ for(let group of groups){
+ const n=labels[group[0]];
+ let importance=0;
+ for(let i of group)importance+=priority[i];
+ importance/=group.length;
+ const minSize=Math.max(13,threshold*2**(2.1-4.9*importance));
+ if(group.length<minSize&&(kept.has(n)||group.length<Math.max(14,minSize*.55)))continue;
+ const core=group.filter(i=>i%w>0&&i%w<w-1&&labels[i+1]===n&&labels[i-1]===n&&labels[i+w]===n&&labels[i-w]===n);
+ if(core.length<3)continue;
+ kept.add(n);
+ for(let i of group){clean[i]=n;queue.push(i)}
+ }
+ if(!queue.length){clean[0]=labels[0];queue.push(0)}
+ for(let j=0;j<queue.length;j++){let i=queue[j];for(let k of adjacent(i,w))if(clean[k]===255){clean[k]=clean[i];queue.push(k)}}
+ // Refit the palette to surviving islands, including subtle shades lost in cleanup.
+ const islands=regions(clean,w,h).map(cells=>{
+ let r=0,g=0,b=0;for(let i of cells){r+=a[4*i];g+=a[4*i+1];b+=a[4*i+2]}
+ const m=cells.length;
+ return {cells,r:Math.round(r/m),g:Math.round(g/m),b:Math.round(b/m),cost:Infinity}
+ }).sort((a,b)=>b.cells.length-a.cells.length);
+ const swatches=[];let seedArea=islands[0];
+ for(let j=0;j<target;j++){
+ const {r,g,b}=seedArea;swatches.push([r,g,b]);let max=0;
+ for(let p of islands){
+ let d=(p.r-r)**2+(p.g-g)**2+(p.b-b)**2;
+ if(d<p.cost){p.cost=d;p.index=j}
+ const score=p.cost*Math.sqrt(p.cells.length);
+ if(score>max){max=score;seedArea=p}}
+ if(!max)break}
+ const used=swatches.map((_,i)=>i).sort((a,b)=>swatches[b].reduce((x,y)=>x+y)-swatches[a].reduce((x,y)=>x+y));
+ const ids=new Uint8Array(used.length);used.forEach((v,i)=>ids[v]=i);
+ for(let p of islands)for(let i of p.cells)labels[i]=ids[p.index];
+ let map='';for(let i of labels)map+=String.fromCharCode(48+i);
+ return {w,h,map,version:2,target,level,colors:used.map(i=>'#'+swatches[i].map(v=>v.toString(16).padStart(2,'0')).join(''))}
+}
+function adjacent(i,w){return [i%w?i-1:-1,(i+1)%w?i+1:-1,i-w,i+w]}
+function regions(a,w,h){
+ let seen=new Uint8Array(w*h),out=[];
+ for(let i=0;i<a.length;i++)if(!seen[i]){
+ let q=[i];seen[i]=1;
+ for(let j=0;j<q.length;j++)for(let k of adjacent(q[j],w))if(a[k]===a[i]&&!seen[k]){seen[k]=1;q.push(k)}
+ out.push(q)}
+ return out}
+// Adjacent regions use identical vertices. Pin junctions and smooth each shared
+// chain symmetrically so curved boundaries still meet without gaps.
+function build(){
+ const {w,h,map}=photo;W=w;H=h;colors=photo.colors;
+ const depth=new Uint16Array(w*h),stride=w+1;
+ function pinned(v){
+ let x=v%stride,y=Math.floor(v/stride);
+ if(!x||!y||x===w||y===h)return true;
+ const i=y*w+x,a=map[i],b=map[i-1],c=map[i-w-1],d=map[i-w];
+ return (a!==b)+(b!==c)+(c!==d)+(d!==a)>2}
+ parts=regions(map,w,h).map(cells=>{
+ const q=[],edges=new Map(),path=new Path2D();
+ function edge(a,b){if(edges.has(a))edges.get(a).push(b);else edges.set(a,[b])}
+ let left=w,right=0,top=h,bottom=0;
+ for(let i of cells){
+ let x=i%w,y=Math.floor(i/w),v=y*stride+x;
+ left=Math.min(left,x);right=Math.max(right,x+1);top=Math.min(top,y);bottom=Math.max(bottom,y+1);
+ let [l,r,t,b]=adjacent(i,w);
+ if(map[l]!==map[i])edge(v+stride,v);
+ if(map[t]!==map[i])edge(v,v+1);
+ if(map[r]!==map[i])edge(v+1,v+1+stride);
+ if(map[b]!==map[i])edge(v+1+stride,v+stride);
+ if([l,r,t,b].some(k=>map[k]!==map[i])){depth[i]=1;q.push(i)}}
+ while(edges.size){
+ let first=edges.keys().next().value,v=first,loop=[];
+ do{
+ loop.push([v%stride,Math.floor(v/stride),pinned(v)]);
+ const next=edges.get(v),to=next.pop();if(!next.length)edges.delete(v);v=to
+ }while(v!==first);
+ const m=loop.length;
+ for(let pass=0;pass<14;pass++)loop=loop.map(([x,y,pin],j)=>{
+ if(pin)return [x,y,true];
+ const a=loop[(j+m-1)%m],b=loop[(j+1)%m];
+ return [(2*x+a[0]+b[0])/4,(2*y+a[1]+b[1])/4,false]});
+ path.moveTo((loop[0][0]+loop[m-1][0])/2,(loop[0][1]+loop[m-1][1])/2);
+ loop.forEach(([x,y,pin],j)=>{
+ let b=loop[(j+1)%m];if(pin)path.lineTo(x,y);
+ path.quadraticCurveTo(x,y,(x+b[0])/2,(y+b[1])/2)});
+ path.closePath()}
+ for(let j=0;j<q.length;j++)for(let k of adjacent(q[j],w))if(!depth[k]&&map[k]===map[q[j]]){depth[k]=depth[q[j]]+1;q.push(k)}
+ let center=q.at(-1);
+ if(depth[center]===1){ctx.save();ctx.resetTransform();center=cells.find(i=>ctx.isPointInPath(path,i%w+.5,Math.floor(i/w)+.5))??center;ctx.restore()}
+ let n=photo.version===2?map.charCodeAt(center)-47:parseInt(map[center],16)+1;
+ return {n,x:center%w+.5,y:Math.floor(center/w)+.5,path,left,right,top,bottom,size:Math.min(15,Math.max(1,depth[center]*(n>=100?.68:n>=10?.9:1.15)))}
+ })
+}
+let scale=1,ox=0,oy=0,frame=0;
+const maxZoom=32;
+function draw(exporting=false){
+ const ratio=exporting?1:Math.min(2.5,window.devicePixelRatio||1);
+ const w=exporting?W*(photo?5:2):view.clientWidth,h=exporting?H*(photo?5:2):view.clientHeight;
+ const surface=exporting?document.createElement('canvas'):canvas;
+ const pen=surface.getContext('2d');
+ if(surface.width!==Math.round(w*ratio))surface.width=Math.round(w*ratio);
+ if(surface.height!==Math.round(h*ratio))surface.height=Math.round(h*ratio);
+ const s=exporting?w/W:scale,x0=exporting?0:ox,y0=exporting?0:oy;
+ pen.resetTransform();pen.clearRect(0,0,surface.width,surface.height);
+ pen.setTransform(s*ratio,0,0,s*ratio,x0*ratio,y0*ratio);
+ pen.fillStyle='white';pen.fillRect(0,0,W,H);
+ pen.lineWidth=photo?Math.max(.32,1.05/s):3.4;pen.lineJoin='round';pen.lineCap='round';pen.strokeStyle=ink;
+ const filled=new Set(done),visible=[];
+ parts.forEach((p,i)=>{
+ if(photo&&(p.right*s+x0<0||p.bottom*s+y0<0||p.left*s+x0>w||p.top*s+y0>h))return;
+ visible.push(i);
+ const active=!exporting&&selected===p.n;
+ pen.fillStyle=p.fixed||filled.has(i)?colors[p.n-1]:active?'#e7dfff':'#fffefa';
+ pen.fill(p.path);
+ if(!photo)pen.stroke(p.path)});
+ if(photo)for(let i of visible)pen.stroke(parts[i].path);
+ else pen.stroke(new Path2D('M326 82q13 0 20 12q6-12 20-12M292 55q10 0 15 9q6-9 16-9M334 270v28M319 284h30M180 384h54m329 11h49m-284 20h60m54 83h49m-213-19h32'));
+ pen.textAlign='center';pen.textBaseline='middle';
+ for(let i of visible){
+ const {fixed,n,x,y,size}=parts[i];if(fixed||filled.has(i))continue;
+ const f=size||(i>53?13:16);
+ if(!exporting&&photo&&f*s<8.5)continue;
+ pen.fillStyle=!exporting&&n===selected?'#6841ce':'#68637a';
+ pen.font='600 '+(exporting?f:Math.min(f,21/s))+'px sans-serif';pen.fillText(n,x,y+.05*f)}
+ if(!exporting&&blink>=0){
+ const p=parts[blink];pen.strokeStyle='#723fdf';pen.lineWidth=3/s;pen.beginPath();pen.arc(p.x,p.y,21/s,0,7);pen.stroke()}
+ return surface
+}
+function fit(){zoom=1;dx=dy=0;layout()}
+function layout(){
+ let w=view.clientWidth,h=view.clientHeight;
+ scale=Math.min(w/W,h/H)*zoom;
+ let clamp=(a,b)=>Math.sign(a)*Math.min(Math.abs(a),Math.max(0,b));
+ dx=clamp(dx,(W*scale-w)/2);dy=clamp(dy,(H*scale-h)/2);
+ ox=(w-W*scale)/2+dx;oy=(h-H*scale)/2+dy;
+ Object.assign(canvas.style,{width:w+'px',height:h+'px',left:'0',top:'0'});
+ $('minus').disabled=zoom<=1;$('plus').disabled=zoom>=maxZoom;
+ if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})
+}
+new ResizeObserver(layout).observe(view);
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({photo,done,selected}));$('save').textContent='Saved on this device · Photos stay private.'}
+ catch{$('save').textContent='Storage unavailable. Progress will be lost on reload.'}}
+function update(){
+ blink=-1;const completed=new Set(done),remaining=new Set(parts.filter((p,i)=>!p.fixed&&!completed.has(i)).map(p=>p.n));
+ if(!remaining.has(selected))selected=[...remaining].sort((a,b)=>a-b)[0]||0;
+ const total=parts.filter(p=>!p.fixed).length;let percent=remaining.size?Math.min(99,Math.round(done.length*100/total)):100;
+ $('bar').style.width=$('pct').textContent=percent+'%';
+ $('count').textContent=remaining.size?done.length+' of '+total+' areas coloured':'All done! Download your picture.';
+ $('undo').disabled=$('reset').disabled=!done.length;$('hint').disabled=!remaining.size;
+ const left=parts.filter((p,i)=>!p.fixed&&p.n===selected&&!completed.has(i)).length;
+ $('detail').textContent=selected?'Colour '+selected+' of '+colors.length+' · '+left+' left · '+(photo?'Zoom for detail':'Tap matching numbers'):'Picture complete!';
+ const list=$('palette');
+ if(list.children.length!==colors.length||list.dataset.colors!==colors.join()){
+ list.dataset.colors=colors.join();
+ $('palette').replaceChildren(...colors.map((c,i)=>{
+ let b=document.createElement('button'),n=i+1;
+ b.style.background=c;b.style.color=[1,3,5].reduce((v,k,j)=>v+parseInt(c.slice(k,k+2),16)*[.299,.587,.114][j],0)>156?'#252139':'white';
+ b.textContent=remaining.has(n)?n:'✓';b.disabled=!remaining.has(n);b.setAttribute('aria-label','Colour '+n);b.setAttribute('aria-pressed',n===selected);
+ b.onclick=()=>{selected=n;update()};return b}));
+ }
+ Array.from(list.children).forEach((b,i)=>{
+ const n=i+1;
+ b.textContent=remaining.has(n)?n:'✓';b.disabled=!remaining.has(n);b.setAttribute('aria-pressed',n===selected);
+ if(selected===n){
+ if(b.offsetLeft-list.offsetLeft<list.scrollLeft+5||b.offsetLeft-list.offsetLeft+b.offsetWidth>list.scrollLeft+list.clientWidth-5)list.scrollLeft=b.offsetLeft-list.offsetLeft-list.clientWidth/2+b.offsetWidth/2;
+ if(b.offsetTop-list.offsetTop<list.scrollTop+5||b.offsetTop-list.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight-5)list.scrollTop=b.offsetTop-list.offsetTop-list.clientHeight/2+b.offsetHeight/2
+ }});
+ draw();save()
+}
+function start(data={}){
+ photo=data.photo;parts=[];done=[];selected=data.selected||1;
+ if(photo)build();else {sample();prepareScene()}
+ if(data.done)done=data.done;
+ fit();update()}
+let state;try{state=JSON.parse(localStorage.getItem(key))}catch{}
+start(state||{});
+function paint(x,y){
+ if(x<0||y<0||x>=W||y>=H)return;
+ let id=-1;
+ ctx.save();ctx.resetTransform();
+ for(let j=parts.length-1;j>=0;j--){
+ let p=parts[j];
+ if(photo&&(x<p.left||x>p.right||y<p.top||y>p.bottom))continue;
+ if(ctx.isPointInPath(p.path,x,y)){id=j;break}}
+ ctx.restore();
+ if(!parts[id]||parts[id].fixed||done.includes(id))return;
+ if(parts[id].n!==selected)return say('Choose colour '+parts[id].n+' for this area');
+ say('');done.push(id);update();if(!selected)say('Picture complete!')
+}
+function magnify(z,x=0,y=0,mx=0,my=0){
+ z=Math.max(1,Math.min(maxZoom,z));
+ dx=x+mx-(x-dx)*z/zoom;dy=y+my-(y-dy)*z/zoom;zoom=z;layout()}
+const fingers=new Map();
+let tap;
+function point(e){
+ const r=view.getBoundingClientRect();return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2]}
+function pinch(){
+ const [a,b]=fingers.values();return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]}
+canvas.onpointerdown=e=>{
+ if(e.button!==0)return;
+ canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,point(e));tap=fingers.size===1?point(e):null};
+canvas.onpointermove=e=>{
+ const prev=fingers.get(e.pointerId);if(!prev)return;
+ const old=fingers.size===2?pinch():null,p=point(e);fingers.set(e.pointerId,p);
+ if(old){const now=pinch();magnify(zoom*now[2]/old[2],old[0],old[1],now[0]-old[0],now[1]-old[1])}
+ else if(fingers.size===1){
+ if(tap&&Math.hypot(p[0]-tap[0],p[1]-tap[1])<7)return;
+ tap=null;dx+=p[0]-prev[0];dy+=p[1]-prev[1];layout()}};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))tap=null};
+canvas.onpointerup=e=>{
+ if(!fingers.delete(e.pointerId))return;
+ const [x,y]=point(e);
+ if(tap&&Math.hypot(x-tap[0],y-tap[1])<7)paint((x+view.clientWidth/2-ox)/scale,(y+view.clientHeight/2-oy)/scale);
+ tap=null};
+canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.002),...point(e))},{passive:false});
+$('plus').onclick=()=>magnify(zoom*1.6);
+$('minus').onclick=()=>magnify(zoom/1.6);
+$('fit').onclick=fit;
+$('undo').onclick=()=>{selected=parts[done.pop()].n;update()};
+$('reset').onclick=()=>{if(confirm('Clear all colours and keep the outlines?')){done=[];selected=1;update()}};
+$('hint').onclick=()=>{
+ blink=parts.findIndex((p,i)=>!p.fixed&&p.n===selected&&!done.includes(i));let p=parts[blink];
+ const base=Math.min(view.clientWidth/W,view.clientHeight/H);
+ zoom=Math.min(maxZoom,Math.max(1,22/((p.size||14)*base)));
+ dx=(W/2-p.x)*base*zoom;dy=(H/2-p.y)*base*zoom;layout();
+ clearTimeout(flash);flash=setTimeout(()=>{blink=-1;draw()},2200)};
+$('download').onclick=()=>{let a=document.createElement('a');a.download='tintly.png';a.href=draw(true).toDataURL();a.click()};
+const setup=$('setup'),preview=$('preview'),amount=$('amount');
+const board=$('brush'),mask=document.createElement('canvas');
+let mode='more',stroke=null;
+function refresh(){
+ const pen=board.getContext('2d');
+ pen.clearRect(0,0,board.width,board.height);
+ pen.drawImage(preview,0,0,board.width,board.height);
+ pen.globalAlpha=.48;pen.drawImage(mask,0,0);pen.globalAlpha=1
+}
+function tool(id){
+ mode=id;
+ for(let name of ['more','less','erase'])$(name).setAttribute('aria-pressed',name===id)
+}
+for(let id of ['more','less','erase'])$(id).onclick=()=>tool(id);
+$('clear').onclick=()=>{mask.width=mask.width;refresh()};
+function mark(e){
+ const r=board.getBoundingClientRect(),s=board.width/r.width;
+ const x=(e.clientX-r.left)*s,y=(e.clientY-r.top)*s;
+ const p=mask.getContext('2d');
+ p.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';
+ p.lineCap='round';p.lineWidth=36*s;
+ p.strokeStyle=mode==='more'?'#ff842e':'#2547eb';
+ p.beginPath();p.moveTo(stroke.x??x,stroke.y??y);p.lineTo(x+.001,y);p.stroke();
+ stroke.x=x;stroke.y=y;refresh()
+}
+board.onpointerdown=e=>{
+ if(stroke||$('make').disabled||e.button!==0)return;
+ board.setPointerCapture(e.pointerId);stroke={id:e.pointerId};mark(e)
+};
+board.onpointermove=e=>{if(stroke?.id===e.pointerId)mark(e)};
+board.onpointerup=board.onpointercancel=board.onlostpointercapture=e=>{if(stroke?.id===e.pointerId)stroke=null};
+$('new').onclick=()=>$('file').click();
+amount.oninput=()=>$('quantity').value=amount.value;
+$('cancel').onclick=()=>setup.close();
+setup.onclose=()=>{board.width=mask.width=1;stroke=null;URL.revokeObjectURL(preview.src);preview.removeAttribute('src')};
+setup.oncancel=e=>{if($('make').disabled)e.preventDefault()};
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ preview.src=URL.createObjectURL(file);
+ try{
+ await preview.decode();
+ if(Math.max(preview.naturalWidth/preview.naturalHeight,preview.naturalHeight/preview.naturalWidth)>12)throw Error();
+ const factor=900/Math.max(preview.naturalWidth,preview.naturalHeight);
+ board.width=mask.width=Math.round(preview.naturalWidth*factor);
+ board.height=mask.height=Math.round(preview.naturalHeight*factor);
+ tool('more');refresh();$('level').value=photo?.level??1;
+ amount.value=photo?.target||32;amount.oninput();
+ $('note').textContent=(photo?'Creating this page replaces your saved picture. ':'')+'Simple photos may use fewer colours.';
+ setup.showModal()
+ }catch{URL.revokeObjectURL(preview.src);say('Try a different photo in JPG or PNG format.')}
+};
+$('make').onclick=async()=>{
+ for(const id of ['make','cancel','amount','level','more','less','erase','clear'])$(id).disabled=true;$('make').textContent='Creating…';
+ try{
+ await new Promise(r=>setTimeout(r,40));
+ const result=await convert(preview,+amount.value,+$('level').value,mask);
+ start({photo:result});setup.close();say(colors.length+' colours · Zoom in for tiny areas')
+ }catch{$('note').textContent='Could not process this photo. Try a smaller JPG or PNG.'}
+ finally{for(const id of ['make','cancel','amount','level','more','less','erase','clear'])$(id).disabled=false;$('make').textContent='Create page'}
+};
+</script>
+</html>
